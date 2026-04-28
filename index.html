@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNK - Perlindungan Nusantara Komunitas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* CSS DASAR & BACKGROUND LUAR ANGKASA */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            color: #0ff;
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        .space-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #001a33 0%, #000 100%);
+            z-index: -1;
+        }
+
+        /* Animasi Bintang Bergerak */
+        .stars {
+            position: absolute;
+            width: 2px; height: 2px; background: white;
+            box-shadow: 10vw 20vh white, 50vw 80vh white, 30vw 40vh white, 80vw 10vh white, 90vw 90vh white;
+            animation: moveStars 100s linear infinite;
+        }
+        @keyframes moveStars { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+
+        /* CONTAINER HALAMAN */
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        section {
+            display: none; /* Sembunyi secara default */
+            width: 100%;
+            max-width: 400px;
+            background: rgba(0, 20, 40, 0.9);
+            padding: 25px;
+            border: 2px solid #0ff;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 25px #0ff;
+            animation: zoomIn 0.4s ease;
+        }
+
+        /* Menampilkan halaman yang aktif */
+        section.active { display: block; }
+
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* TOMBOL ANIMASI */
+        .btn-pnk {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: transparent;
+            border: 2px solid #0ff;
+            color: #0ff;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-pnk:hover {
+            background: #0ff;
+            color: #000;
+            box-shadow: 0 0 30px #0ff;
+            transform: scale(1.05);
+        }
+
+        /* FORM STYLING */
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid #0ff;
+            color: white;
+            border-radius: 8px;
+        }
+
+        /* KARTU VIP */
+        .kta-box {
+            background: linear-gradient(135deg, #000, #1a1a1a);
+            border: 3px solid #ffd700;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: left;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        .gold-text { color: #ffd700; text-shadow: 0 0 10px #ffd700; }
+    </style>
+</head>
+<body>
+
+    <div class="space-bg"><div class="stars"></div></div>
+
+    <div class="container">
+        <section id="halaman-login" class="active">
+            <h1 style="margin-bottom: 20px;">PNK TERMINAL</h1>
+            <input type="text" placeholder="Username (Bebas)">
+            <input type="password" placeholder="Password (Bebas)">
+            <button class="btn-pnk" onclick="pindah('halaman-menu')">LOGIN SEKARANG</button>
+        </section>
+
+        <section id="halaman-menu">
+            <h2>PNK KOMUNITAS</h2>
+            <p style="margin-bottom: 20px;">Pilih Jalur Akses:</p>
+            <button class="btn-pnk" onclick="pilihKomunitas(1)">KOMUNITAS 1</button>
+            <button class="btn-pnk" onclick="pilihKomunitas(2)">KOMUNITAS 2</button>
+            <button class="btn-pnk" onclick="bukaLink('tiktok')">TIKTOK OWNER</button>
+            <button class="btn-pnk" onclick="bukaLink('wa-channel')">SALURAN WHATSAPP</button>
+        </section>
+
+        <section id="halaman-form">
+            <h2 id="judul-komunitas">INTRO PNK</h2>
+            <p style="font-size: 0.8rem; margin-bottom: 15px;">Silakan perkenalkan diri Anda</p>
+            <input type="text" id="reg-nama" placeholder="Nama Lengkap">
+            <input type="number" id="reg-umur" placeholder="Umur">
+            <input type="date" id="reg-tgl">
+            <select id="reg-gender">
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+            </select>
+            <input type="text" id="reg-tiktok" placeholder="Username Tik Tok">
+            <input type="text" id="reg-asal" placeholder="Asal Daerah">
+            <textarea id="reg-alasan" placeholder="Alasan Bergabung"></textarea>
+            <button class="btn-pnk" onclick="prosesKTA()">SIMPAN DATA & BUAT KTA</button>
+        </section>
+
+        <section id="halaman-kta">
+            <h2 class="gold-text">KARTU VIP MAHAL</h2>
+            <div id="kartu-vip" class="kta-box">
+                <p style="border-bottom: 1px solid #ffd700; padding-bottom: 5px; margin-bottom: 10px; font-weight: bold;">PNK PROTECTOR MEMBER</p>
+                <p>NAMA: <span id="res-nama"></span></p>
+                <p>STATUS: <span class="gold-text">VIP EXCLUSIVE</span></p>
+                <p>ID: <span id="res-id"></span></p>
+                <p style="font-size: 0.6rem; margin-top: 15px;">Keamanan AI Terenkripsi - PNK System</p>
+            </div>
+            <button class="btn-pnk" style="border-color: #ffd700; color: #ffd700;" onclick="unduhKTA()">DOWNLOAD KTA</button>
+            
+            <p style="margin: 15px 0;">MASUK KE GRUP SEKARANG:</p>
+            <button class="btn-pnk" onclick="masukWA('biasa')">WHATSAPP BIASA</button>
+            <button class="btn-pnk" onclick="masukWA('bisnis')">WHATSAPP BISNIS</button>
+        </section>
+    </div>
+
+    <script>
+        let komunitasDipilih = 0;
+
+        // FUNGSI UTAMA PINDAH HALAMAN
+        function pindah(idHalaman) {
+            // Sembunyikan semua section
+            const semuaHalaman = document.querySelectorAll('section');
+            semuaHalaman.forEach(hal => {
+                hal.classList.remove('active');
+            });
+            // Tampilkan halaman yang dituju
+            document.getElementById(idHalaman).classList.add('active');
+            // Scroll ke atas otomatis
+            window.scrollTo(0,0);
+        }
+
+        function pilihKomunitas(no) {
+            komunitasDipilih = no;
+            document.getElementById('judul-komunitas').innerText = "INTRO KOMUNITAS " + no;
+            pindah('halaman-form');
+        }
+
+        function bukaLink(tujuan) {
+            if(tujuan === 'tiktok') window.open('https://www.tiktok.com/@satriaofficial170?_r=1&_t=ZS-95XtmwCfUSG');
+            if(tujuan === 'wa-channel') window.open('https://whatsapp.com/channel/0029VbCSJzPISTkPirtPBx1O');
+        }
+
+        function prosesKTA() {
+            const nama = document.getElementById('reg-nama').value;
+            if(!nama) {
+                alert("Mohon isi nama lengkap Anda!");
+                return;
+            }
+            
+            // Masukkan data ke KTA (Fitur Saver)
+            document.getElementById('res-nama').innerText = nama.toUpperCase();
+            document.getElementById('res-id').innerText = "PNK-" + Math.floor(Math.random() * 89999 + 10000);
+            
+            pindah('halaman-kta');
+        }
+
+        function unduhKTA() {
+            const kartu = document.getElementById('kartu-vip');
+            html2canvas(kartu).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'KTA-PNK-MAHAL.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        function masukWA(versi) {
+            const link1 = "https://chat.whatsapp.com/KJQGOzP9OazAF3MbyUFx65";
+            const link2 = "https://chat.whatsapp.com/L0tUvAFxcw75l6oasLUjHL";
+            
+            // Fitur Keamanan AI: Pengalihan otomatis tanpa tautan grup terlihat langsung
+            let linkTujuan = (komunitasDipilih === 1) ? link1 : link2;
+            
+            alert("Sistem AI Mengarahkan Anda ke WhatsApp " + versi.toUpperCase() + ". Keamanan Terjamin.");
+            window.location.href = linkTujuan;
+        }
+    </script>
+</body>
+</html>
